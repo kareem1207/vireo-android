@@ -64,15 +64,11 @@ fun DiagnosticsScreen(
     }
 
     Scaffold(
-        topBar = {
-            TopAppBar(
-                title = { Text("Diagnostics", style = MaterialTheme.typography.titleMedium) },
-                navigationIcon = { TextButton(onClick = onBack) { Text("‹ Back") } },
-            )
-        },
+        containerColor = MaterialTheme.colorScheme.background,
+        topBar = { com.vireo.ui.ScreenTopBar("Diagnostics", onBack, subtitle = "Device, model and thermal status") },
     ) { pad ->
         Column(
-            Modifier.fillMaxSize().padding(pad).padding(16.dp).verticalScroll(rememberScrollState()),
+            Modifier.fillMaxSize().padding(pad).padding(horizontal = 16.dp).verticalScroll(rememberScrollState()),
             verticalArrangement = Arrangement.spacedBy(12.dp),
         ) {
             Section("Device") {
@@ -129,9 +125,9 @@ fun DiagnosticsScreen(
 
 @Composable
 private fun Section(title: String, body: @Composable () -> Unit) {
-    Card(Modifier.fillMaxWidth()) {
-        Column(Modifier.padding(12.dp), verticalArrangement = Arrangement.spacedBy(4.dp)) {
-            Text(title, style = MaterialTheme.typography.titleSmall)
+    com.vireo.ui.VCard {
+        Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
+            Text(title, style = MaterialTheme.typography.titleMedium)
             body()
         }
     }
@@ -139,5 +135,8 @@ private fun Section(title: String, body: @Composable () -> Unit) {
 
 @Composable
 private fun Line(k: String, v: String) {
-    Text("$k: $v", style = MaterialTheme.typography.bodySmall)
+    androidx.compose.foundation.layout.Row(Modifier.fillMaxWidth()) {
+        Text(k, style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant, modifier = Modifier.weight(0.45f))
+        Text(v, style = MaterialTheme.typography.bodyMedium, modifier = Modifier.weight(0.55f))
+    }
 }

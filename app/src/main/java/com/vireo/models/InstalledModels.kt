@@ -3,12 +3,21 @@ package com.vireo.models
 import android.content.Context
 import java.io.File
 
-data class ActiveModel(val id: String, val path: String, val label: String, val minRamMb: Int)
+data class ActiveModel(
+    val id: String,
+    val path: String,
+    val label: String,
+    val minRamMb: Int,
+    val thinking: Boolean = false,
+) {
+    /** Qwen3 models accept "/no_think" in the system prompt to skip the reasoning phase. */
+    val noThink: Boolean get() = id.contains("qwen3", true) || label.contains("qwen3", true)
+}
 
 /**
  * Source of truth for which models are on disk and which one the chat uses.
- * Files live in filesDir/models/<id>.gguf (internal storage → mmap-safe).
- * Metadata is just SharedPreferences; the files themselves are authoritative.
+ * Files live in filesDir/models/<id>.gguf. Metadata is just SharedPreferences;
+ * the files themselves are authoritative.
  */
 class InstalledModels(context: Context) {
 
@@ -25,6 +34,7 @@ class InstalledModels(context: Context) {
 
     fun delete(id: String) {
         fileFor(id).delete()
+        File(dir, "$id.gguf.part").delete()
         if (activeId() == id) prefs.edit().remove(KEY_ACTIVE).apply()
     }
 
@@ -35,20 +45,21 @@ class InstalledModels(context: Context) {
         prefs.edit().putString(KEY_ACTIVE, id).apply()
     }
 
+    private fun toActive(id: String, catalog: List<CatalogModel>): ActiveModel {
+        val cm = catalog.firstOrNull { it.id == id }
+        return ActiveModel(id, fileFor(id).absolutePath, cm?.name ?: id, cm?.minRamMb ?: 0, cm?.thinking ?: false)
+    }
+
     /** Resolve the active chat model, falling back to any installed chat model. */
     fun active(catalog: List<CatalogModel>): ActiveModel? {
-        val chatCatalog = catalog.filter { it.role == "chat" }
         val id = activeId()
-            ?: chatCatalog.firstOrNull { isInstalled(it.id) }?.id
+            ?: catalog.firstOrNull { it.role == "chat" && isInstalled(it.id) }?.id
             ?: return null
-        val cm = catalog.firstOrNull { it.id == id }
-        return ActiveModel(
-            id = id,
-            path = fileFor(id).absolutePath,
-            label = cm?.name ?: id,
-            minRamMb = cm?.minRamMb ?: 0,
-        )
+        return toActive(id, catalog)
     }
+
+    fun installedChat(catalog: List<CatalogModel>): List<ActiveModel> =
+        catalog.filter { it.role == "chat" && isInstalled(it.id) }.map { toActive(it.id, catalog) }
 
     /** Path to an installed embedding model, or null. */
     fun embeddingPath(catalog: List<CatalogModel>): String? =

@@ -138,3 +138,28 @@ Numbers are in [`docs/RESULTS.md`](RESULTS.md).
 Multi‑agent orchestration beyond a Researcher→Tutor chain, a visualisation agent + charts,
 DOCX / web‑link ingest, an HNSW vector index, a foreground service so downloads survive a
 full process kill, and desktop↔mobile notebook sync.
+
+---
+
+## Stage-II: decisions and findings
+
+| Decision | Why |
+|---|---|
+| **Own Markdown + chart renderers** instead of libraries | No extra dependencies (APK stays small); one renderer feeds the screen, the PDF and the DOCX, so exports match what the user saw. |
+| **Charts from typed numbers bypass the LLM** | A 0.6–1.7 B model is unreliable at emitting valid JSON; deterministic parsing makes the common case instant and exact. The model path is only for "chart that" style requests, with a few-shot prompt and a lenient parser. |
+| **Hand-built DOCX/PDF** (OOXML zip, `PdfDocument`) | No Apache POI / iText (multi-MB, desktop-oriented). Output verified by opening in Word and a PDF viewer. |
+| **Foreground download service** | Multi-GB downloads were dying with the process when the user left the app. |
+| **Hugging Face tree API for custom models** | Gives real file sizes and SHA-256 (`lfs.oid`), so even user-added models can be hash-verified. |
+| **`<think>` splitting in the UI** | Qwen3 / DeepSeek-R1 emit reasoning before the answer; it is shown as a collapsible "Thought process" rather than polluting the answer, and stripped from exports and from the history sent back to the model. Qwen3 additionally gets `/no_think` by default for speed. |
+
+### Bugs found while testing on the device
+
+| Bug | Cause | Fix |
+|---|---|---|
+| `build.gradle.kts` failed to compile (`java.util` unresolved) | inside `android {}` the name `java` resolves to the Java plugin extension | `import java.util.Properties` at the top |
+| Drawer items unreachable while typing | the on-screen keyboard covered the drawer | clear focus (hide the keyboard) when opening the drawer |
+| Models screen said "No model selected" while a model was running | used the explicit preference, not the same fallback the chat uses | both use `InstalledModels.active()` |
+| Pie chart titled "Pie chart of budget" | the prefix stripper required a leading verb | verb made optional; regression test added |
+| Reasoning text visible in notebook answers | notebook renderer did not split `<think>` | shared `Markdown.splitThink` |
+| "Saved as PDF" snackbar never dismissed | Material keeps snackbars with an action open indefinitely | explicit `SnackbarDuration.Long` |
+| Pasted links with stray spaces rejected | keyboards insert spaces | whitespace stripped from links |

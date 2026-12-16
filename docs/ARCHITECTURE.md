@@ -229,3 +229,71 @@ sequenceDiagram
 - **`vireo-embed`** — one dedicated thread for the embedding context.
 - **`vireo-thermal`** — a `ScheduledExecutorService` polling thermal signals every 2 s.
 - **`DownloadController` scope** — `SupervisorJob + Dispatchers.Default`, process‑lifetime.
+
+---
+
+## Stage-II additions
+
+### UI shell and navigation
+
+```mermaid
+flowchart LR
+    MA[MainActivity] --> APP[VireoApp - drawer + navigation]
+    APP --> CS[ChatScreen]
+    APP --> MS[ModelsScreen + add-model sheet]
+    APP --> NS[Notebook list / NotebookScreen]
+    APP --> SS[SettingsScreen]
+    APP --> DS[DiagnosticsScreen]
+    CS & NS --> COMP[ui.Composer]
+    CS & NS --> MD[ui.MarkdownText]
+    CS & NS --> CI[ui.ChartImage]
+    CS & NS --> EXP[export.rememberExporter]
+```
+
+`VireoApp` owns one `ModalNavigationDrawer` (saved conversations + Notebooks / Models / Settings /
+Diagnostics) and a screen enum; there is no navigation library. A shared `Notifier` composition
+local lets any screen raise a snackbar (e.g. "Saved as PDF" with an *Open* action).
+
+### Charts
+
+`viz.ChartParser` has two entry points. `fromUserText` turns numbers the user typed
+(`plot sales: Jan 10, Feb 25`) into a `ChartSpec` **without calling the model**. `fromModelText`
+accepts the model's JSON (several shapes, fenced or bare, `<think>` stripped) and falls back to
+`label: value` lines. `viz.ChartRenderer` draws bar / horizontal-bar / line / pie with
+`android.graphics` into a Bitmap, so the on-screen chart, the PDF and the DOCX are the same image.
+
+### Export
+
+`export.Exporter` converts an `ExDoc` (headings, paragraphs, bullets, code, images) to:
+
+* **PDF** — `PdfDocument` + `StaticLayout`; paragraphs are paginated line-by-line so spans (bold /
+  italic / code) survive page breaks.
+* **DOCX** — a hand-built OOXML zip (`document.xml`, `styles.xml`, relationships, PNG media).
+  Verified by opening the output in Microsoft Word.
+
+The Markdown parser in `ui.Markdown` is shared by the on-screen renderer and both exporters.
+
+### Models
+
+```mermaid
+flowchart TD
+    A[assets/model_catalog.json - 15 models] --> R[ModelCatalogRepo]
+    C[filesDir/custom_models.json] --> R
+    R --> VM[ModelsViewModel]
+    U[Paste a link] -->|HEAD probe| VM
+    H[Hugging Face browser - HfApi search + tree API] --> VM
+    F[Import .gguf from phone] --> VM
+    VM -->|start| DC[DownloadController]
+    DC --> DL[ModelDownloader: resume, GGUF magic check, optional SHA-256]
+    DC -->|while busy| SV[DownloadService - foreground, notification]
+```
+
+Custom models carry no catalog hash unless the Hugging Face tree API supplied one (its `lfs.oid`
+is the file's SHA-256); every download is still checked for the `GGUF` magic bytes.
+
+### Notebook sources and modes
+
+`DocExtractor` reads PDF (PdfBox), **DOCX** (unzip + strip `word/document.xml`), TXT/MD and **web
+pages** (OkHttp + `Html.fromHtml` after removing script/style/nav). `RagPipeline.run` supports four
+modes — Ask, Summarize, Quiz, Chart — and an optional **Researcher** pass (a 40-token query
+rewrite) before retrieval. Answers and sources are persisted per notebook (`<id>.qa.json`).
