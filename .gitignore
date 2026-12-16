@@ -16,3 +16,7 @@ vireo-release.jks
 docs/*.png
 !docs/images/
 keystore.properties
+
+# local model cache + scratch
+models/
+shot_*.png

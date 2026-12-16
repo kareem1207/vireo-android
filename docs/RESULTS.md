@@ -130,3 +130,21 @@ Verified on device (in both the debug and the R8 release build):
 Researcher→Tutor→Visualiser multi‑agent chain · chart rendering · DOCX / web‑link ingest ·
 HNSW vector index · foreground download service · quantised KV cache tuning · desktop↔mobile
 notebook sync.
+
+## Version 0.2.0 — interface rebuild and new features
+
+Screenshots were taken on the realme narzo 60 5G during development of 0.2.0.
+
+| Evidence | Image |
+|---|---|
+| Start screen | `docs/images/09-home.png` |
+| Chat with streamed Markdown answer | `docs/images/10-chat-answer.png` |
+| Bar chart plotted from typed numbers | `docs/images/12-chart.png` |
+| Model catalog | `docs/images/14-models.png` |
+| Hugging Face search | `docs/images/15-add-model.png` |
+| Notebook answers with citations | `docs/images/16-notebook.png` |
+| Line chart from notebook notes | `docs/images/17-notebook-chart.png` |
+| Diagnostics with a custom model installed | `docs/images/18-diagnostics.png` |
+
+The published 0.2.0 APK passes the unit tests and is signed with the same key as 0.1.0. It was
+rebuilt after the last on-device session, so this exact minified build has not been run on a phone.

@@ -1,5 +1,5 @@
 {
-  "schema": 1,
+  "schema": 2,
   "models": [
     {
       "id": "qwen2.5-0.5b-instruct-q4_0",
@@ -14,7 +14,11 @@
       "minRamMb": 1500,
       "contextMax": 32768,
       "license": "Apache-2.0",
-      "notes": "Fastest. Good for quick lookups; weaker reasoning."
+      "notes": "Fastest. Good for quick lookups; weaker reasoning.",
+      "tags": [
+        "fast"
+      ],
+      "thinking": false
     },
     {
       "id": "llama-3.2-1b-instruct-q4_0",
@@ -29,7 +33,11 @@
       "minRamMb": 2000,
       "contextMax": 131072,
       "license": "Llama-3.2-Community",
-      "notes": "Recommended default. ~6-7 tok/s on a Dimensity 700."
+      "notes": "Recommended default. ~6-7 tok/s on a Dimensity 700.",
+      "tags": [
+        "recommended"
+      ],
+      "thinking": false
     },
     {
       "id": "qwen2.5-1.5b-instruct-q4_0",
@@ -44,7 +52,11 @@
       "minRamMb": 2600,
       "contextMax": 32768,
       "license": "Apache-2.0",
-      "notes": "Better quality/size trade. Realistic ceiling on 8 GB devices."
+      "notes": "Better quality/size trade. Realistic ceiling on 8 GB devices.",
+      "tags": [
+        "balanced"
+      ],
+      "thinking": false
     },
     {
       "id": "llama-3.2-3b-instruct-q4_0",
@@ -59,7 +71,11 @@
       "minRamMb": 3800,
       "contextMax": 131072,
       "license": "Llama-3.2-Community",
-      "notes": "Quality option. Slow (~3 tok/s) and runs warm — expect Eco/Pause on long chats."
+      "notes": "Quality option. Slow (~3 tok/s) and runs warm \u00e2\u20ac\u201d expect Eco/Pause on long chats.",
+      "tags": [
+        "quality"
+      ],
+      "thinking": false
     },
     {
       "id": "embeddinggemma-300m-q8_0",
@@ -74,7 +90,205 @@
       "minRamMb": 1200,
       "contextMax": 2048,
       "license": "Gemma",
-      "notes": "On-device text embedder for notebook question-answering."
+      "notes": "On-device text embedder for notebook question-answering.",
+      "tags": [
+        "required for notebooks"
+      ],
+      "thinking": false
+    },
+    {
+      "id": "qwen3-0.6b-q4_0",
+      "name": "Qwen3 0.6B",
+      "family": "Qwen3",
+      "params": "0.6B",
+      "quant": "Q4_0",
+      "role": "chat",
+      "sizeBytes": 382156480,
+      "sha256": "33bcc57074ec7b6eada5a90651ee546ec0c2b271002c22baf9f1b2dd1e8f75cb",
+      "url": "https://huggingface.co/unsloth/Qwen3-0.6B-GGUF/resolve/main/Qwen3-0.6B-Q4_0.gguf",
+      "minRamMb": 1400,
+      "contextMax": 40960,
+      "license": "Apache-2.0",
+      "notes": "Newest tiny model. Very fast, surprisingly capable for its size.",
+      "tags": [
+        "fast",
+        "new"
+      ],
+      "thinking": true
+    },
+    {
+      "id": "qwen3-1.7b-q4_0",
+      "name": "Qwen3 1.7B",
+      "family": "Qwen3",
+      "params": "1.7B",
+      "quant": "Q4_0",
+      "role": "chat",
+      "sizeBytes": 1056782912,
+      "sha256": "c876f159707a4e4f70e045106c69db15bfc935a4981706fd4f65c6e7ea1e81c5",
+      "url": "https://huggingface.co/unsloth/Qwen3-1.7B-GGUF/resolve/main/Qwen3-1.7B-Q4_0.gguf",
+      "minRamMb": 2600,
+      "contextMax": 40960,
+      "license": "Apache-2.0",
+      "notes": "Strong all-rounder; best quality under 1.2 GB.",
+      "tags": [
+        "balanced",
+        "new"
+      ],
+      "thinking": true
+    },
+    {
+      "id": "qwen3-4b-q4_0",
+      "name": "Qwen3 4B",
+      "family": "Qwen3",
+      "params": "4B",
+      "quant": "Q4_0",
+      "role": "chat",
+      "sizeBytes": 2375773472,
+      "sha256": "92f4a83cdfe691b216a949f915e47f35f0ed85b833aa03490c719160ac5cdf7a",
+      "url": "https://huggingface.co/unsloth/Qwen3-4B-GGUF/resolve/main/Qwen3-4B-Q4_0.gguf",
+      "minRamMb": 4600,
+      "contextMax": 40960,
+      "license": "Apache-2.0",
+      "notes": "Top quality here, but heavy: needs ~4.6 GB free RAM and runs warm.",
+      "tags": [
+        "quality",
+        "heavy"
+      ],
+      "thinking": true
+    },
+    {
+      "id": "qwen2.5-3b-instruct-q4_0",
+      "name": "Qwen2.5 3B Instruct",
+      "family": "Qwen2.5",
+      "params": "3B",
+      "quant": "Q4_0",
+      "role": "chat",
+      "sizeBytes": 1997879712,
+      "sha256": "670d82d0fbee6289b661eb323612c65bd2e97ec8c65cdbd9131aa44d30e9816a",
+      "url": "https://huggingface.co/Qwen/Qwen2.5-3B-Instruct-GGUF/resolve/main/qwen2.5-3b-instruct-q4_0.gguf",
+      "minRamMb": 3800,
+      "contextMax": 32768,
+      "license": "Qwen-Research",
+      "notes": "Good multilingual and coding ability.",
+      "tags": [
+        "quality"
+      ],
+      "thinking": false
+    },
+    {
+      "id": "gemma-3-1b-it-q4_0",
+      "name": "Gemma 3 1B",
+      "family": "Gemma 3",
+      "params": "1B",
+      "quant": "Q4_0",
+      "role": "chat",
+      "sizeBytes": 721918496,
+      "sha256": "27ee88e03be02e9ba73def9a819d570d8ad73716e50769e87f374ae394b0276e",
+      "url": "https://huggingface.co/unsloth/gemma-3-1b-it-GGUF/resolve/main/gemma-3-1b-it-Q4_0.gguf",
+      "minRamMb": 2000,
+      "contextMax": 32768,
+      "license": "Gemma",
+      "notes": "Google. Natural, friendly writing style.",
+      "tags": [
+        "balanced"
+      ],
+      "thinking": false
+    },
+    {
+      "id": "gemma-3-4b-it-q4_0",
+      "name": "Gemma 3 4B",
+      "family": "Gemma 3",
+      "params": "4B",
+      "quant": "Q4_0",
+      "role": "chat",
+      "sizeBytes": 2370065536,
+      "sha256": "a3aa2db653fc95923d76e5d9039861d56f10dfb3c906afe6bcf8f72340ef2cbf",
+      "url": "https://huggingface.co/unsloth/gemma-3-4b-it-GGUF/resolve/main/gemma-3-4b-it-Q4_0.gguf",
+      "minRamMb": 4600,
+      "contextMax": 131072,
+      "license": "Gemma",
+      "notes": "Highest quality Google model here. Heavy: needs ~4.6 GB free RAM.",
+      "tags": [
+        "quality",
+        "heavy"
+      ],
+      "thinking": false
+    },
+    {
+      "id": "smollm2-1.7b-instruct-q4_k_m",
+      "name": "SmolLM2 1.7B Instruct",
+      "family": "SmolLM2",
+      "params": "1.7B",
+      "quant": "Q4_K_M",
+      "role": "chat",
+      "sizeBytes": 1055609536,
+      "sha256": "decd2598bc2c8ed08c19adc3c8fdd461ee19ed5708679d1c54ef54a5a30d4f33",
+      "url": "https://huggingface.co/HuggingFaceTB/SmolLM2-1.7B-Instruct-GGUF/resolve/main/smollm2-1.7b-instruct-q4_k_m.gguf",
+      "minRamMb": 2600,
+      "contextMax": 8192,
+      "license": "Apache-2.0",
+      "notes": "Hugging Face. Compact and good at summarising.",
+      "tags": [
+        "balanced"
+      ],
+      "thinking": false
+    },
+    {
+      "id": "granite-3.3-2b-instruct-q4_0",
+      "name": "Granite 3.3 2B Instruct",
+      "family": "Granite",
+      "params": "2B",
+      "quant": "Q4_0",
+      "role": "chat",
+      "sizeBytes": 1458631936,
+      "sha256": "5309c5160b10a459e16742f89c09ab03d4454ff06909b4f95e940597c3701e1d",
+      "url": "https://huggingface.co/unsloth/granite-3.3-2b-instruct-GGUF/resolve/main/granite-3.3-2b-instruct-Q4_0.gguf",
+      "minRamMb": 3000,
+      "contextMax": 131072,
+      "license": "Apache-2.0",
+      "notes": "IBM. Tuned for document Q&A and structured output.",
+      "tags": [
+        "balanced"
+      ],
+      "thinking": false
+    },
+    {
+      "id": "deepseek-r1-distill-qwen-1.5b-q4_k_m",
+      "name": "DeepSeek R1 Distill 1.5B",
+      "family": "DeepSeek R1",
+      "params": "1.5B",
+      "quant": "Q4_K_M",
+      "role": "chat",
+      "sizeBytes": 1117321312,
+      "sha256": "f3bdf9cf31dee4b57ae4e455a1cb0d01b5c2c1b50d72d3112141c195506c2840",
+      "url": "https://huggingface.co/unsloth/DeepSeek-R1-Distill-Qwen-1.5B-GGUF/resolve/main/DeepSeek-R1-Distill-Qwen-1.5B-Q4_K_M.gguf",
+      "minRamMb": 2700,
+      "contextMax": 131072,
+      "license": "MIT",
+      "notes": "Step-by-step reasoning (shows its thinking). Slower to answer.",
+      "tags": [
+        "reasoning"
+      ],
+      "thinking": true
+    },
+    {
+      "id": "tinyllama-1.1b-chat-q4_0",
+      "name": "TinyLlama 1.1B Chat",
+      "family": "TinyLlama",
+      "params": "1.1B",
+      "quant": "Q4_0",
+      "role": "chat",
+      "sizeBytes": 637699456,
+      "sha256": "da3087fb14aede55fde6eb81a0e55e886810e43509ec82ecdc7aa5d62a03b556",
+      "url": "https://huggingface.co/TheBloke/TinyLlama-1.1B-Chat-v1.0-GGUF/resolve/main/tinyllama-1.1b-chat-v1.0.Q4_0.gguf",
+      "minRamMb": 1600,
+      "contextMax": 2048,
+      "license": "Apache-2.0",
+      "notes": "Smallest classic chat model. Lightweight fallback.",
+      "tags": [
+        "fast"
+      ],
+      "thinking": false
     }
   ]
 }

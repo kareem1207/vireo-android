@@ -9,6 +9,18 @@ import java.util.UUID
 data class Notebook(val id: String, val name: String, val createdAt: Long)
 data class DocMeta(val docId: String, val fileName: String, val pages: Int, val chunks: Int)
 
+/** One saved question/answer in a notebook's study session. */
+data class NbEntry(
+    val id: Long,
+    val question: String,
+    val mode: String,                 // ASK | SUMMARIZE | QUIZ | CHART
+    val answer: String,
+    val citations: List<Citation> = emptyList(),
+    val chart: com.vireo.viz.ChartSpec? = null,
+    val stats: String? = null,
+    val streaming: Boolean = false,
+)
+
 /** File-backed notebook store under filesDir/notebooks/. */
 class NotebookRepository(filesDir: File) {
 
@@ -48,6 +60,48 @@ class NotebookRepository(filesDir: File) {
         saveIndex(list().filterNot { it.id == id })
         vectorStore(id).deleteFiles()
         docsFile(id).delete()
+        qaFile(id).delete()
+    }
+
+    private fun qaFile(id: String) = File(root, "$id.qa.json")
+
+    fun qa(id: String): List<NbEntry> = runCatching {
+        if (!qaFile(id).exists()) return emptyList()
+        val a = JSONArray(qaFile(id).readText())
+        List(a.length()) {
+            val o = a.getJSONObject(it)
+            NbEntry(
+                id = o.getLong("id"), question = o.getString("question"), mode = o.optString("mode", "ASK"),
+                answer = o.getString("answer"),
+                citations = o.optJSONArray("citations")?.let { c ->
+                    List(c.length()) { j ->
+                        val co = c.getJSONObject(j)
+                        Citation(co.getInt("i"), co.getString("f"), co.getInt("p"), co.getString("s"))
+                    }
+                } ?: emptyList(),
+                chart = o.optString("chart").takeIf { c -> c.isNotEmpty() }?.let { c -> com.vireo.viz.ChartSpec.fromJson(c) },
+                stats = o.optString("stats").ifEmpty { null },
+            )
+        }
+    }.getOrElse { emptyList() }
+
+    fun saveQa(id: String, entries: List<NbEntry>) {
+        runCatching {
+            val a = JSONArray()
+            entries.filterNot { it.streaming }.forEach { e ->
+                a.put(JSONObject().apply {
+                    put("id", e.id); put("question", e.question); put("mode", e.mode); put("answer", e.answer)
+                    put("citations", JSONArray().apply {
+                        e.citations.forEach { c ->
+                            put(JSONObject().put("i", c.index).put("f", c.fileName).put("p", c.page).put("s", c.snippet))
+                        }
+                    })
+                    if (e.chart != null) put("chart", e.chart.toJson())
+                    if (e.stats != null) put("stats", e.stats)
+                })
+            }
+            qaFile(id).writeText(a.toString())
+        }.onFailure { Log.w("Vireo", "qa save failed", it) }
     }
 
     private fun docsFile(id: String) = File(root, "$id.docs.json")
